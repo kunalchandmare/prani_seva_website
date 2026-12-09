@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { useRive, useStateMachineInput, Layout, Fit, Alignment } from "@rive-app/react-canvas";
+import rivePkg from "@rive-app/react-canvas";
+const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
 
 /**
  * NettiMascot
