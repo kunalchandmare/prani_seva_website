@@ -123,6 +123,7 @@ export function HomePage({ studio }: { studio: Studio }) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [mailOpened, setMailOpened] = useState(false);
 
   return (
     <div className="min-h-screen bg-bg text-fg">
@@ -554,7 +555,9 @@ export function HomePage({ studio }: { studio: Studio }) {
             <div className="lg:col-span-3">
               {sent ? (
                 <p role="status" tabIndex={-1} className="rounded-card bg-surface px-5 py-8 text-lg">
-                  Thank you. Your request has been sent to {studio.email}. We will reply with the next step and a clear estimate before anything is booked.
+                  {mailOpened
+                    ? `Your email app has a message ready for ${studio.email}. Press send there and it will arrive in the inbox.`
+                    : `Thank you. Your request has been sent to ${studio.email}. We will reply with the next step and a clear estimate before anything is booked.`}
                 </p>
               ) : (
                 <form
@@ -569,6 +572,27 @@ export function HomePage({ studio }: { studio: Studio }) {
                     const data = new FormData(form);
                     const field = (name: string) => String(data.get(name) ?? "").trim();
                     const owner = field("owner");
+                    const lines = [
+                      `Owner: ${owner}`,
+                      `Email: ${field("email")}`,
+                      `Telephone: ${field("phone")}`,
+                      `Dog: ${field("dog")}`,
+                      `Age and breed: ${field("agebreed")}`,
+                      `Rescue or shelter: ${field("rescue")}`,
+                      `Previous grooming: ${field("history")}`,
+                      `Fears or triggers: ${field("triggers")}`,
+                      `Health: ${field("health")}`,
+                      `Support needed: ${field("support")}`,
+                      `Preferred date: ${field("date")}`,
+                      `Understood limits: ${data.get("understood") ? "Yes" : "No"}`,
+                    ];
+                    const openMail = () => {
+                      const subject = encodeURIComponent(`Consultation request from ${owner}`);
+                      const body = encodeURIComponent(lines.filter((line) => !line.endsWith(": ")).join("\n"));
+                      window.location.href = `mailto:${studio.email}?subject=${subject}&body=${body}`;
+                      setMailOpened(true);
+                      setSent(true);
+                    };
                     setSending(true);
                     setSendError("");
                     try {
@@ -595,20 +619,17 @@ export function HomePage({ studio }: { studio: Studio }) {
                             preferred_date: field("date"),
                             understood_limits: data.get("understood") ? "Yes" : "No",
                           }),
+                          signal: AbortSignal.timeout(8000),
                         },
                       );
                       const result = (await response.json().catch(() => null)) as { success?: string; message?: string } | null;
                       if (!response.ok || String(result?.success) === "false") {
-                        throw new Error(result?.message || "The form could not be sent.");
+                        openMail();
+                        return;
                       }
                       setSent(true);
-                    } catch (error) {
-                      const message = error instanceof Error ? error.message : "";
-                      setSendError(
-                        message && message !== "The form could not be sent."
-                          ? message
-                          : `The form could not be sent. Please email ${studio.email} directly.`,
-                      );
+                    } catch {
+                      openMail();
                     } finally {
                       setSending(false);
                     }
