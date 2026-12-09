@@ -16,6 +16,7 @@ const links = [
   { href: "#approach", label: "Approach" },
   { href: "#services", label: "Services" },
   { href: "#rescue", label: "Rescue dogs" },
+  { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -570,8 +571,8 @@ export function HomePage({ studio }: { studio: Studio }) {
                   <Field label="Owner name" name="owner" required autoComplete="name" />
                   <Field label="Email address" name="email" type="email" required autoComplete="email" />
                   <Field label="Telephone number" name="phone" type="tel" required autoComplete="tel" />
-                  <Field label="Dog’s name" name="dog" required />
-                  <Field label="Dog’s age and breed or type" name="agebreed" required />
+                  <Field label="Dog’s name" name="dog" />
+                  <Field label="Dog’s age and breed or type" name="agebreed" />
                   <label className="grid gap-1 text-sm font-semibold">
                     Rescue or shelter background
                     <select name="rescue" className="rounded-control border border-line bg-bg px-3 py-3 font-normal text-fg">
@@ -580,13 +581,13 @@ export function HomePage({ studio }: { studio: Studio }) {
                       <option>No</option>
                     </select>
                   </label>
-                  <Field label="Previous grooming experience" name="history" required multiline />
+                  <Field label="Previous grooming experience" name="history" multiline />
                   <Field label="Known fears or triggers" name="triggers" multiline />
                   <Field label="Health conditions or medication" name="health" multiline />
-                  <Field label="What support is needed?" name="support" required multiline />
+                  <Field label="What support is needed?" name="support" multiline />
                   <Field label="Preferred appointment date" name="date" type="date" />
                   <label className="flex items-start gap-3 text-sm">
-                    <input type="checkbox" required className="mt-1 size-4" />
+                    <input type="checkbox" className="mt-1 size-4" />
                     <span>
                       I understand grooming and complementary sessions do not replace veterinary or qualified behaviour care, and that a session may be paused if my dog becomes overwhelmed.
                     </span>
