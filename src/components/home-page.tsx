@@ -121,6 +121,8 @@ const faqs = [
 export function HomePage({ studio }: { studio: Studio }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   return (
     <div className="min-h-screen bg-bg text-fg">
@@ -552,19 +554,64 @@ export function HomePage({ studio }: { studio: Studio }) {
             <div className="lg:col-span-3">
               {sent ? (
                 <p role="status" tabIndex={-1} className="rounded-card bg-surface px-5 py-8 text-lg">
-                  Thank you. This preview does not send the form yet. When booking email is connected, we will confirm a consultation and send a clear estimate first.
+                  Thank you. Your request has been sent to {studio.email}. We will reply with the next step and a clear estimate before anything is booked.
                 </p>
               ) : (
                 <form
                   className="grid gap-4 rounded-card border border-line bg-surface p-5"
-                  onSubmit={(event) => {
+                  onSubmit={async (event) => {
                     event.preventDefault();
                     const form = event.currentTarget;
                     if (!form.checkValidity()) {
                       form.reportValidity();
                       return;
                     }
-                    setSent(true);
+                    const data = new FormData(form);
+                    const field = (name: string) => String(data.get(name) ?? "").trim();
+                    const owner = field("owner");
+                    setSending(true);
+                    setSendError("");
+                    try {
+                      const response = await fetch(
+                        `https://formsubmit.co/ajax/${encodeURIComponent(studio.email)}`,
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json", Accept: "application/json" },
+                          body: JSON.stringify({
+                            _subject: `Consultation request from ${owner}`,
+                            _template: "table",
+                            _captcha: "false",
+                            _replyto: field("email"),
+                            owner,
+                            email: field("email"),
+                            telephone: field("phone"),
+                            dog: field("dog"),
+                            age_and_breed: field("agebreed"),
+                            rescue_or_shelter: field("rescue"),
+                            previous_grooming: field("history"),
+                            fears_or_triggers: field("triggers"),
+                            health: field("health"),
+                            support_needed: field("support"),
+                            preferred_date: field("date"),
+                            understood_limits: data.get("understood") ? "Yes" : "No",
+                          }),
+                        },
+                      );
+                      const result = (await response.json().catch(() => null)) as { success?: string; message?: string } | null;
+                      if (!response.ok || String(result?.success) === "false") {
+                        throw new Error(result?.message || "The form could not be sent.");
+                      }
+                      setSent(true);
+                    } catch (error) {
+                      const message = error instanceof Error ? error.message : "";
+                      setSendError(
+                        message && message !== "The form could not be sent."
+                          ? message
+                          : `The form could not be sent. Please email ${studio.email} directly.`,
+                      );
+                    } finally {
+                      setSending(false);
+                    }
                   }}
                 >
                   <h3 className="font-display text-3xl">Request a gentle consultation</h3>
@@ -587,13 +634,14 @@ export function HomePage({ studio }: { studio: Studio }) {
                   <Field label="What support is needed?" name="support" multiline />
                   <Field label="Preferred appointment date" name="date" type="date" />
                   <label className="flex items-start gap-3 text-sm">
-                    <input type="checkbox" className="mt-1 size-4" />
+                    <input type="checkbox" name="understood" className="mt-1 size-4" />
                     <span>
                       I understand grooming and complementary sessions do not replace veterinary or qualified behaviour care, and that a session may be paused if my dog becomes overwhelmed.
                     </span>
                   </label>
-                  <button type="submit" className="rounded-control bg-accent px-5 py-3 font-semibold text-accent-fg">
-                    Request a gentle consultation
+                  {sendError ? <p className="text-sm text-accent">{sendError}</p> : null}
+                  <button type="submit" disabled={sending} className="rounded-control bg-accent px-5 py-3 font-semibold text-accent-fg disabled:opacity-60">
+                    {sending ? "Sending…" : "Request a gentle consultation"}
                   </button>
                 </form>
               )}
