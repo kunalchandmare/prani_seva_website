@@ -6,61 +6,61 @@
   "motto": "Fear is communication. I answer with respect.",
   "email": "info.praniseva@gmail.com",
   "phone": "+49 15752917246",
-  "phoneIsPlaceholder": true,
+  "phoneIsPlaceholder": false,
   "location": "Berlin Mobile Dog grooming Service at your doorstep.",
   "hours": "Monday to Saturday, by appointment. Closed Sunday.",
-  "instagram": "praniseva-berlin",
+  "instagram": "https://www.instagram.com/praniseva-berlin",
   "facebook": "",
   "accessibility": "Tell us about needs for your dog at the time of booking.",
   "cancellation": "Please give 24 hours’ notice to change or cancel so the time reserved for your dog can be offered again.",
   "prices": [
     {
       "name": "Initial Consultation",
-      "amount": "[Free]"
+      "amount": "Free"
     },
     {
       "name": "Gentle grooming session",
-      "amount": "from [60]"
+      "amount": "from €60"
     },
     {
       "name": "Reiki session",
-      "amount": "from [25]"
+      "amount": "from €25"
     },
     {
       "name": "Animal communication session",
-      "amount": "from [40]"
+      "amount": "from €40"
     }
   ],
   "testimonials": [
     {
       "quote": "Kelly (Berlin): My dog is reactive and really doesn't like water, so grooming is usually stressful for him. Not this time! She was so gentle and patient and let him go at his own pace, and we still finished within the usual hour. Afterwards Leo got to relax and enjoy some downtime with reiki. He was calm and happy. If you have a sensitive pup, I highly recommend her!",
-      "isPlaceholder": true
+      "isPlaceholder": false
     },
     {
-      "quote": "Martyana (Berlin):Our session was so wonderful and relaxing. Not only was Frida in a state of deep and sleepy relaxation, but I was so surprised to hear about Frida's chatty personality, her fear of big trucks, and her love of romping and digging in beach sand. These are all traits that we have observed in Frida since she was a puppy. Kshitija has a rare, well-nurtured craft and a deep connection with animals, and we can't wait to meet with her again. Thank you for a wonderful session for us both 😊.",
-      "isPlaceholder": true
+      "quote": "Martyana (Berlin): Our session was so wonderful and relaxing. Not only was Frida in a state of deep and sleepy relaxation, but I was so surprised to hear about Frida's chatty personality, her fear of big trucks, and her love of romping and digging in beach sand. These are all traits that we have observed in Frida since she was a puppy. Kshitija has a rare, well-nurtured craft and a deep connection with animals, and we can't wait to meet with her again. Thank you for a wonderful session for us both 😊.",
+      "isPlaceholder": false
     },
     {
-      "quote": "Thayna (Berlin): I would like to share that Cacau seems to be calmer during our walks She would generally get very anxious and cry when we go to different paths But I've been trying slowly to explore other paths and she is progressing really well So thank you 🙏 ☺️",
-      "isPlaceholder": true
+      "quote": "Thayna (Berlin): I would like to share that Cacau seems to be calmer during our walks. She would generally get very anxious and cry when we go to different paths. But I've been trying slowly to explore other paths and she is progressing really well. So thank you 🙏 ☺️",
+      "isPlaceholder": false
     },
     {
-      "quote": "Filip (Germany):Dear Kshitija, that Reiki session with you helped Romi very much, not only at a physical level but also at an emotional level. For the symptoms she showed on her body they have diminished. And from an emotional point of view she acts with much more calm much more balanced. That’s amazing if one consider that this is the result from one session only. Thank you so much! You’re wonderful! 🤍😻 Filip.",
-      "isPlaceholder": true
+      "quote": "Filip (Germany): Dear Kshitija, that Reiki session with you helped Romi very much, not only at a physical level but also at an emotional level. For the symptoms she showed on her body they have diminished. And from an emotional point of view she acts with much more calm, much more balanced. That’s amazing if one considers that this is the result from one session only. Thank you so much! You’re wonderful! 🤍😻 Filip.",
+      "isPlaceholder": false
     }
   ],
   "footer": "Ethical, low-stress dog grooming in Berlin.",
   "groomer": {
     "name": "Kshitija Ghongadi",
     "role": "Holistic dog groomer",
-    "isPlaceholder": true,
+    "isPlaceholder": false,
     "paragraphs": [
-      "[Hi, I am kshitija ,I've seen too many dogs leave a grooming appointment feeling heavy,confused,anxious. so I groom slowly and listen to what each dog is telling me, so they can feel safe first. My hope is that they leave lighter than they came, and feel glad to come back.]",
-      "[Certified Dog Groomer, Animal communicator & Animal Reiiki level 2 Practitioner . This site does not claim to cure fear, illness, or behaviour.]"
+      "Hi, I am Kshitija. I've seen too many dogs leave a grooming appointment feeling heavy, confused, or anxious. So I groom slowly and listen to what each dog is telling me, so they can feel safe first. My hope is that they leave lighter than they came, and feel glad to come back.",
+      "Certified dog groomer, animal communicator, and Animal Reiki level 2 practitioner."
     ],
     "photo": {
       "src": "/photos/groomer.jpg",
-      "alt": "[Describe your photo. For example: the groomer sitting quietly with a calm dog.]"
+      "alt": "Kshitija Ghongadi, holistic dog groomer."
     }
   },
   "images": {
