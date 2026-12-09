@@ -10,13 +10,26 @@
   "location": "Berlin Mobile Dog grooming Service at your doorstep.",
   "hours": "Monday to Saturday, by appointment. Closed Sunday.",
   "instagram": "praniseva-berlin",
+  "facebook": "",
   "accessibility": "Tell us about needs for your dog at the time of booking.",
   "cancellation": "Please give 24 hours’ notice to change or cancel so the time reserved for your dog can be offered again.",
   "prices": [
-    { "name": "Initial Consultation", "amount": "[Free]" },
-    { "name": "Gentle grooming session", "amount": "from [60]" },
-    { "name": "Reiki session", "amount": "from [25]" },
-    { "name": "Animal communication session", "amount": "from[40]" },
+    {
+      "name": "Initial Consultation",
+      "amount": "[Free]"
+    },
+    {
+      "name": "Gentle grooming session",
+      "amount": "from [60]"
+    },
+    {
+      "name": "Reiki session",
+      "amount": "from [25]"
+    },
+    {
+      "name": "Animal communication session",
+      "amount": "from [40]"
+    }
   ],
   "testimonials": [
     {
@@ -31,13 +44,10 @@
       "quote": "Thayna (Berlin): I would like to share that Cacau seems to be calmer during our walks She would generally get very anxious and cry when we go to different paths But I've been trying slowly to explore other paths and she is progressing really well So thank you 🙏 ☺️",
       "isPlaceholder": true
     },
-{
-      "quote": "Filip (Germany):Dear Kshitija, that Reiki session with you helped Romi very much, not only at a physical level but also at an emotional level. 
-For the symptoms she showed on her body they have diminished. And from an emotional point of view she acts with much more calm much more balanced. 
-That’s amazing if one consider that this is the result from one session only. 
-Thank you so much! You’re wonderful! 🤍😻 Filip.",
+    {
+      "quote": "Filip (Germany):Dear Kshitija, that Reiki session with you helped Romi very much, not only at a physical level but also at an emotional level. For the symptoms she showed on her body they have diminished. And from an emotional point of view she acts with much more calm much more balanced. That’s amazing if one consider that this is the result from one session only. Thank you so much! You’re wonderful! 🤍😻 Filip.",
       "isPlaceholder": true
-    },
+    }
   ],
   "footer": "Ethical, low-stress dog grooming in Berlin.",
   "groomer": {
