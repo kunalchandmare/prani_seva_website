@@ -15,20 +15,85 @@
   "cancellation": "Please give 24 hours’ notice to change or cancel so the time reserved for your dog can be offered again.",
   "prices": [
     {
-      "name": "Initial Consultation",
-      "amount": "Free"
+      "heading": "Dogs",
+      "groups": [
+        {
+          "title": "Coat care and haircut, double coat full groom",
+          "rows": [
+            { "label": "up to 2 kg", "amount": "75 €" },
+            { "label": "2–5 kg", "amount": "85 €" },
+            { "label": "5–10 kg", "amount": "95 €" },
+            { "label": "10–18 kg", "amount": "129 €" },
+            { "label": "18–25 kg", "amount": "145 €" },
+            { "label": "25–30 kg", "amount": "175 €" },
+            { "label": "over 30 kg", "amount": "195 €" }
+          ]
+        },
+        {
+          "title": "Short coat full groom",
+          "rows": [
+            { "label": "up to 2 kg", "amount": "65 €" },
+            { "label": "2–5 kg", "amount": "75 €" },
+            { "label": "5–10 kg", "amount": "85 €" },
+            { "label": "10–18 kg", "amount": "95 €" },
+            { "label": "18–25 kg", "amount": "110 €" },
+            { "label": "25–30 kg", "amount": "125 €" },
+            { "label": "over 30 kg", "amount": "135 €" }
+          ]
+        },
+        {
+          "title": "Hand stripping",
+          "rows": [
+            { "label": "up to 2 kg", "amount": "77 €" },
+            { "label": "2–5 kg", "amount": "87 €" },
+            { "label": "5–10 kg", "amount": "97 €" },
+            { "label": "10–20 kg", "amount": "107 €" },
+            { "label": "20–30 kg", "amount": "127 €" },
+            { "label": "over 30 kg", "amount": "157 €" }
+          ]
+        },
+        {
+          "title": "Mini groom, choose your care",
+          "rows": [
+            { "label": "up to 5 kg", "amount": "57 €" },
+            { "label": "5–10 kg", "amount": "67 €" },
+            { "label": "10–20 kg", "amount": "77 €" },
+            { "label": "20–30 kg", "amount": "87 €" },
+            { "label": "over 30 kg", "amount": "127 €" }
+          ]
+        },
+        {
+          "title": "Extras",
+          "rows": [
+            { "label": "Eye care", "amount": "11 €" },
+            { "label": "Intimate area care", "amount": "11 €" },
+            { "label": "Nail care", "amount": "11 €" },
+            { "label": "Combing out small knots", "amount": "32 €" }
+          ]
+        }
+      ]
     },
     {
-      "name": "Gentle grooming session",
-      "amount": "from €60"
-    },
-    {
-      "name": "Reiki session",
-      "amount": "from €25"
-    },
-    {
-      "name": "Animal communication session",
-      "amount": "from €40"
+      "heading": "Cats",
+      "groups": [
+        {
+          "title": "Mini groom",
+          "rows": [
+            { "label": "up to 2 kg", "amount": "70 €" },
+            { "label": "2–4 kg", "amount": "80 €" },
+            { "label": "4–10 kg", "amount": "90 €" },
+            { "label": "10 kg and over", "amount": "100 €" }
+          ]
+        },
+        {
+          "title": "Full groom",
+          "rows": [
+            { "label": "up to 2 kg", "amount": "105 €" },
+            { "label": "2–4 kg", "amount": "136 €" },
+            { "label": "4 kg and over", "amount": "171 €" }
+          ]
+        }
+      ]
     }
   ],
   "testimonials": [

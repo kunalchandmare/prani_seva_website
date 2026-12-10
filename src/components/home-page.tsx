@@ -453,17 +453,29 @@ export function HomePage({ studio }: { studio: Studio }) {
         <section id="pricing" className="bg-soft py-16">
           <div className="mx-auto max-w-6xl px-5">
             <p className="text-sm font-semibold tracking-widest text-primary uppercase">Pricing</p>
-            <h2 className="mt-2 font-display text-4xl">Clear estimates before you book</h2>
-            <dl className="mt-6 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-              {studio.prices.map((item) => (
-                <div key={item.name} className="flex items-baseline justify-between gap-4 px-5 py-4">
-                  <dt className="font-medium">{item.name}</dt>
-                  <dd className="font-display text-xl text-accent">{item.amount}</dd>
+            <h2 className="mt-2 font-display text-4xl">Prices by weight and coat</h2>
+            {studio.prices.map((section) => (
+              <div key={section.heading} className="mt-10">
+                <h3 className="font-display text-3xl">{section.heading}</h3>
+                <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                  {section.groups.map((group) => (
+                    <div key={group.title} className="overflow-hidden rounded-card border border-line bg-surface">
+                      <h4 className="px-5 py-4 font-medium">{group.title}</h4>
+                      <dl className="divide-y divide-line border-t border-line">
+                        {group.rows.map((row) => (
+                          <div key={row.label} className="flex items-baseline justify-between gap-4 px-5 py-3">
+                            <dt className="text-muted">{row.label}</dt>
+                            <dd className="font-display text-xl text-accent">{row.amount}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </dl>
-            <p className="mt-4 max-w-3xl text-muted">
-              Prices depend on coat condition, dog size, session length, grooming requirements, and the level of support needed. A clear estimate will be provided before booking.
+              </div>
+            ))}
+            <p className="mt-6 max-w-3xl text-muted">
+              Prices follow weight and coat type. Knots, coat condition, and the time an animal needs can change the visit. A clear estimate is given before booking.
             </p>
           </div>
         </section>

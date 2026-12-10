@@ -1,6 +1,8 @@
 import localStudio from "./studio.json";
 
-export type Price = { name: string; amount: string };
+export type PriceRow = { label: string; amount: string };
+export type PriceGroup = { title: string; rows: PriceRow[] };
+export type PriceSection = { heading: string; groups: PriceGroup[] };
 export type Testimonial = { quote: string; isPlaceholder: boolean };
 export type StudioImage = { src: string; alt: string };
 export type Groomer = {
@@ -26,7 +28,7 @@ export type Studio = {
   facebook: string;
   accessibility: string;
   cancellation: string;
-  prices: Price[];
+  prices: PriceSection[];
   testimonials: Testimonial[];
   footer: string;
   groomer: Groomer;
@@ -71,6 +73,33 @@ function mergeGroomer(remote: Partial<Groomer> | undefined): Groomer {
   };
 }
 
+function mergePrices(remote: unknown): PriceSection[] {
+  if (!Array.isArray(remote)) return localStudioData.prices;
+  const sections = remote.flatMap((section): PriceSection[] => {
+    if (!section || typeof section !== "object") return [];
+    const value = section as Partial<PriceSection>;
+    const heading = typeof value.heading === "string" ? value.heading.trim() : "";
+    const groups = Array.isArray(value.groups)
+      ? value.groups.flatMap((group): PriceGroup[] => {
+          if (!group || typeof group !== "object" || typeof group.title !== "string") return [];
+          const rows = Array.isArray(group.rows)
+            ? group.rows.filter(
+                (row): row is PriceRow =>
+                  Boolean(row) &&
+                  typeof row.label === "string" &&
+                  row.label.trim().length > 0 &&
+                  typeof row.amount === "string" &&
+                  row.amount.trim().length > 0,
+              )
+            : [];
+          return rows.length > 0 ? [{ title: group.title.trim(), rows }] : [];
+        })
+      : [];
+    return heading && groups.length > 0 ? [{ heading, groups }] : [];
+  });
+  return sections.length > 0 ? sections : localStudioData.prices;
+}
+
 export function mergeStudio(remote: unknown): Studio {
   if (!remote || typeof remote !== "object") return localStudioData;
   const value = remote as Partial<Studio>;
@@ -79,7 +108,7 @@ export function mergeStudio(remote: unknown): Studio {
   return {
     ...localStudioData,
     ...value,
-    prices: Array.isArray(value.prices) && value.prices.length > 0 ? value.prices : localStudioData.prices,
+    prices: mergePrices(value.prices),
     testimonials:
       Array.isArray(value.testimonials) && value.testimonials.length > 0
         ? value.testimonials
