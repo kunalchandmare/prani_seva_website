@@ -527,9 +527,10 @@ export function HomePage({ studio }: { studio: Studio }) {
                 </div>
                 <div>
                   <dt className="font-semibold">Telephone</dt>
-                  <dd className="text-muted">
+                  <dd className="flex flex-wrap items-center gap-2 text-muted">
                     <a href={`tel:${studio.phone.replace(/\s/g, "")}`}>{studio.phone}</a>
                     {studio.phoneIsPlaceholder ? " (placeholder)" : ""}
+                    <ContactMarks studio={studio} />
                   </dd>
                 </div>
               </dl>
@@ -538,18 +539,12 @@ export function HomePage({ studio }: { studio: Studio }) {
               </p>
               <p className="mt-4 text-sm text-muted">
                 If your dog is in pain or this is an emergency, contact a veterinarian first. This form is not an emergency service.
-                {safeWebUrl(studio.instagram) || safeWebUrl(studio.facebook) ? (
+                {safeWebUrl(studio.instagram) ? (
                   <>
                     {" "}
-                    {safeWebUrl(studio.instagram) ? (
-                      <a href={safeWebUrl(studio.instagram)}>Instagram</a>
-                    ) : null}
-                    {safeWebUrl(studio.instagram) && safeWebUrl(studio.facebook) ? " · " : null}
-                    {safeWebUrl(studio.facebook) ? <a href={safeWebUrl(studio.facebook)}>Facebook</a> : null}
+                    <a href={safeWebUrl(studio.instagram)}>@praniseva_berlin</a>
                   </>
-                ) : (
-                  " Instagram and Facebook links will be added when the studio accounts are ready."
-                )}
+                ) : null}
               </p>
             </div>
             <div className="lg:col-span-3">
@@ -672,14 +667,56 @@ export function HomePage({ studio }: { studio: Studio }) {
       </main>
 
       <footer className="border-t border-line px-5 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>{studio.name} · {studio.footer}</p>
-          <p className="max-w-md">
-            A calm place where dogs are respected, owners are reassured, and every visit follows the individual dog.
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <a href="#top" className="flex items-center gap-3 text-fg no-underline">
+            <span className="grid size-11 place-items-center rounded-card bg-soft text-primary">
+              <PawPrint aria-hidden="true" className="size-5" />
+            </span>
+            <span>
+              <span className="block font-display text-xl leading-none">{studio.name}</span>
+              <span className="text-xs tracking-wide text-muted">{studio.footer}</span>
+            </span>
+          </a>
+          <ContactMarks studio={studio} showLabels />
         </div>
       </footer>
     </div>
+  );
+}
+
+function ContactMarks({ studio, showLabels = false }: { studio: Studio; showLabels?: boolean }) {
+  const whatsapp = `https://wa.me/${studio.phone.replace(/\D/g, "")}`;
+  const instagram = safeWebUrl(studio.instagram);
+  const mark = "grid size-9 place-items-center rounded-full border border-line bg-surface text-primary no-underline";
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <a href={whatsapp} className={cn(mark, showLabels && "flex h-9 w-auto gap-2 px-3")} aria-label="WhatsApp" target="_blank" rel="noreferrer">
+        <WhatsAppIcon />
+        {showLabels ? <span className="text-sm font-medium text-fg">WhatsApp</span> : null}
+      </a>
+      {instagram ? (
+        <a href={instagram} className={cn(mark, showLabels && "flex h-9 w-auto gap-2 px-3")} aria-label="Instagram @praniseva_berlin" target="_blank" rel="noreferrer">
+          <InstagramIcon />
+          {showLabels ? <span className="text-sm font-medium text-fg">@praniseva_berlin</span> : null}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
+      <path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.92c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.12.1-1.81-.11-.41-.13-.95-.31-1.63-.61-2.87-1.24-4.74-4.13-4.88-4.32-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.26.64-.38.86-.38h.62c.2 0 .46-.07.72.55.27.64.93 2.22 1.01 2.38.08.16.13.35.03.56-.1.21-.15.34-.3.52-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.17-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.75.82 2.05.97.3.15.5.22.57.34.08.13.08.73-.16 1.41z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
+      <path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm10 1.8H7A2.2 2.2 0 0 0 4.8 7v10A2.2 2.2 0 0 0 7 19.2h10a2.2 2.2 0 0 0 2.2-2.2V7A2.2 2.2 0 0 0 17 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.35 6.4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z" />
+    </svg>
   );
 }
 
