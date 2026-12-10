@@ -542,7 +542,7 @@ export function HomePage({ studio }: { studio: Studio }) {
                 {safeWebUrl(studio.instagram) ? (
                   <>
                     {" "}
-                    <a href={safeWebUrl(studio.instagram)}>@praniseva_berlin</a>
+                    <a href={safeWebUrl(studio.instagram)}>praniseva_berlin</a>
                   </>
                 ) : null}
               </p>
@@ -695,9 +695,9 @@ function ContactMarks({ studio, showLabels = false }: { studio: Studio; showLabe
         {showLabels ? <span className="text-sm font-medium text-fg">WhatsApp</span> : null}
       </a>
       {instagram ? (
-        <a href={instagram} className={cn(mark, showLabels && "flex h-9 w-auto gap-2 px-3")} aria-label="Instagram @praniseva_berlin" target="_blank" rel="noreferrer">
+        <a href={instagram} className={cn(mark, showLabels && "flex h-9 w-auto gap-2 px-3")} aria-label="Instagram praniseva_berlin" target="_blank" rel="noreferrer">
           <InstagramIcon />
-          {showLabels ? <span className="text-sm font-medium text-fg">@praniseva_berlin</span> : null}
+          {showLabels ? <span className="text-sm font-medium text-fg">praniseva_berlin</span> : null}
         </a>
       ) : null}
     </div>
