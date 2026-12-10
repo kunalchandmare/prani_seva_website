@@ -2,7 +2,7 @@ import localStudio from "./studio.json";
 
 export type PriceRow = { label: string; amount: string };
 export type PriceGroup = { title: string; rows: PriceRow[] };
-export type PriceSection = { heading: string; groups: PriceGroup[] };
+export type PriceSection = { heading?: string; groups: PriceGroup[] };
 export type Testimonial = { quote: string; isPlaceholder: boolean };
 export type StudioImage = { src: string; alt: string };
 export type Groomer = {
@@ -95,7 +95,7 @@ function mergePrices(remote: unknown): PriceSection[] {
           return rows.length > 0 ? [{ title: group.title.trim(), rows }] : [];
         })
       : [];
-    return heading && groups.length > 0 ? [{ heading, groups }] : [];
+    return groups.length > 0 ? [{ heading: heading || undefined, groups }] : [];
   });
   return sections.length > 0 ? sections : localStudioData.prices;
 }

@@ -455,9 +455,9 @@ export function HomePage({ studio }: { studio: Studio }) {
             <p className="text-sm font-semibold tracking-widest text-primary uppercase">Pricing</p>
             <h2 className="mt-2 font-display text-4xl">Prices by weight and coat</h2>
             {studio.prices.map((section) => (
-              <div key={section.heading} className="mt-10">
-                <h3 className="font-display text-3xl">{section.heading}</h3>
-                <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div key={section.groups[0]?.title ?? "prices"} className="mt-8">
+                {section.heading ? <h3 className="font-display text-3xl">{section.heading}</h3> : null}
+                <div className={section.heading ? "mt-4 grid gap-4 lg:grid-cols-2" : "grid gap-4 lg:grid-cols-2"}>
                   {section.groups.map((group) => (
                     <div key={group.title} className="overflow-hidden rounded-card border border-line bg-surface">
                       <h4 className="px-5 py-4 font-medium">{group.title}</h4>
@@ -475,7 +475,7 @@ export function HomePage({ studio }: { studio: Studio }) {
               </div>
             ))}
             <p className="mt-6 max-w-3xl text-muted">
-              Prices follow weight and coat type. Knots, coat condition, and the time an animal needs can change the visit. A clear estimate is given before booking.
+              Prices follow weight and coat type. Knots, coat condition, and the time a dog needs can change the visit. A clear estimate is given before booking.
             </p>
           </div>
         </section>
