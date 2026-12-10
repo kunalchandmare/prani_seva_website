@@ -671,6 +671,10 @@ export function HomePage({ studio }: { studio: Studio }) {
                   <button type="submit" disabled={sending} className="rounded-control bg-accent px-5 py-3 font-semibold text-accent-fg disabled:opacity-60">
                     {sending ? "Sending…" : "Request a gentle consultation"}
                   </button>
+                  <p className="text-sm text-muted">
+                    Details of how this form uses your information are in the{" "}
+                    <a href="/datenschutz">Datenschutz</a> notice.
+                  </p>
                 </form>
               )}
             </div>
@@ -690,6 +694,14 @@ export function HomePage({ studio }: { studio: Studio }) {
             </span>
           </a>
           <ContactMarks studio={studio} showLabels />
+        </div>
+        <div className="mx-auto mt-4 flex max-w-6xl gap-4 text-sm">
+          <a href="/impressum" className="text-muted no-underline">
+            Impressum
+          </a>
+          <a href="/datenschutz" className="text-muted no-underline">
+            Datenschutz
+          </a>
         </div>
       </footer>
     </div>

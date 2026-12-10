@@ -28,6 +28,7 @@ export type Studio = {
   facebook: string;
   accessibility: string;
   cancellation: string;
+  legalAddress: string;
   prices: PriceSection[];
   testimonials: Testimonial[];
   footer: string;
