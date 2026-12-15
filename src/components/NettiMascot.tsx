@@ -15,7 +15,18 @@ export function NettiMascot() {
   const [pose, setPose] = useState<Pose>("idle");
   const [message, setMessage] = useState("Hi, I'm Netti! 🐶");
   const [hovered, setHovered] = useState(false);
+  const interactionLock = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const setMessageSafe = (msg: string, lock = false) => {
+    if (lock) interactionLock.current = true;
+    setMessage(msg);
+    if (lock) {
+      setTimeout(() => {
+        interactionLock.current = false;
+      }, 1800);
+    }
+  };
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -33,6 +44,7 @@ export function NettiMascot() {
 
   useEffect(() => {
     const onScroll = () => {
+      if (interactionLock.current) return;
       const y = window.scrollY;
       if (y < 400) setMessage("Hi, I'm Netti! Welcome 🐶");
       else if (y < 1200) setMessage("Learn about our gentle approach");
@@ -52,7 +64,7 @@ export function NettiMascot() {
 
   const handleClick = () => {
     setPose("happy");
-    setMessage("Woof! I'm Netti, your guide 🐶");
+    setMessageSafe("Woof! I'm Netti, your guide 🐶", true);
     setTimeout(() => setPose(hovered ? "curious" : "idle"), 1500);
   };
 
@@ -83,6 +95,7 @@ export function NettiMascot() {
           maxWidth: 200,
           textAlign: "right",
           pointerEvents: "auto",
+          whiteSpace: "nowrap",
         }}
       >
         {message}
@@ -110,7 +123,7 @@ export function NettiMascot() {
         onMouseEnter={() => {
           setHovered(true);
           setPose("curious");
-          setMessage("Hi there! I'm Netti 🐶");
+          setMessageSafe("Hi there! I'm Netti 🐶", true);
         }}
         onMouseLeave={() => {
           setHovered(false);
