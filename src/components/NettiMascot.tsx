@@ -12,7 +12,7 @@ export function NettiMascot({
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-8), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-10), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
@@ -23,8 +23,23 @@ export function NettiMascot({
       alignment: Alignment.Center,
     }),
     onLoad: () => add("Loaded: " + src),
-    onLoadError: (err: unknown) => add("Load error: " + String(err)),
+    onLoadError: (err: unknown) => {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null
+            ? JSON.stringify(err)
+            : String(err);
+      add("Load error: " + msg);
+    },
   });
+
+  useEffect(() => {
+    // quick check if the file is reachable
+    fetch(src, { method: "HEAD" })
+      .then((res) => add("File check " + src + " → " + res.status))
+      .catch((e) => add("File check failed: " + e));
+  }, [src]);
 
   useEffect(() => {
     if (!rive) {
@@ -32,7 +47,6 @@ export function NettiMascot({
       return;
     }
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
-    add("animations: " + (rive.animationNames?.join(", ") || "none"));
     const inputs = rive.stateMachineInputs("NettiController");
     add(
       "inputs: " +
@@ -44,8 +58,8 @@ export function NettiMascot({
   const hello = useStateMachineInput(rive, "NettiController", "hello");
 
   useEffect(() => {
-    add("isWalking input: " + (isWalking ? "found" : "missing"));
-    add("hello input: " + (hello ? "found" : "missing"));
+    add("isWalking: " + (isWalking ? "found" : "missing"));
+    add("hello: " + (hello ? "found" : "missing"));
   }, [isWalking, hello]);
 
   useEffect(() => {
@@ -94,7 +108,7 @@ export function NettiMascot({
           padding: "12px 16px",
           borderRadius: "8px",
           fontSize: "12px",
-          maxWidth: "340px",
+          maxWidth: "380px",
           fontFamily: "monospace",
           lineHeight: 1.4,
         }}
