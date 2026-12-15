@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import rivePkg from "@rive-app/react-canvas";
-const { useRive, Layout, Fit, Alignment } = rivePkg;
+import {
+  useRive,
+  Layout,
+  Fit,
+  Alignment,
+} from "@rive-app/react-canvas";
 
 export function NettiMascot({
   src = "/mascot/netti.riv",
@@ -43,14 +47,14 @@ export function NettiMascot({
     }
     add("artboard: netti_ref");
     add("state machine: NettiController");
-    // View Model instance (if auto-bound)
     const vmi = (rive as any).viewModelInstance;
     if (vmi) {
       add("View Model bound");
       try {
-        const isWalking = vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
+        const isWalking =
+          vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
         add("isWalking property: " + (isWalking ? "found" : "not found"));
-      } catch (e) {
+      } catch {
         add("View Model access error");
       }
     } else {
@@ -58,21 +62,22 @@ export function NettiMascot({
     }
   }, [rive]);
 
-  // Scroll → set isWalking View Model boolean
   useEffect(() => {
     if (!rive) return;
     let timer: number;
     const onScroll = () => {
       const vmi = (rive as any).viewModelInstance;
       if (vmi) {
-        const prop = vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
+        const prop =
+          vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
         if (prop) prop.value = true;
       }
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         const vmi2 = (rive as any).viewModelInstance;
         if (vmi2) {
-          const prop = vmi2.boolean?.("isWalking") || vmi2.booleanProperty?.("isWalking");
+          const prop =
+            vmi2.boolean?.("isWalking") || vmi2.booleanProperty?.("isWalking");
           if (prop) prop.value = false;
         }
       }, 300);
