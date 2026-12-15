@@ -16,7 +16,7 @@ export function NettiMascot({
 
   const { RiveComponent, rive } = useRive({
     src,
-    stateMachines: "State Machine 1",
+    stateMachines: "NettiController",
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,
@@ -40,15 +40,15 @@ export function NettiMascot({
       return;
     }
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
-    const inputs = rive.stateMachineInputs("State Machine 1");
+    const inputs = rive.stateMachineInputs("NettiController");
     add(
       "inputs: " +
         (inputs?.map((i) => i.name).join(", ") || "none")
     );
   }, [rive]);
 
-  const isWalking = useStateMachineInput(rive, "State Machine 1", "isWalking");
-  const hello = useStateMachineInput(rive, "State Machine 1", "hello");
+  const isWalking = useStateMachineInput(rive, "NettiController", "isWalking");
+  const hello = useStateMachineInput(rive, "NettiController", "hello");
 
   useEffect(() => {
     add("isWalking: " + (isWalking ? "found" : "missing"));
