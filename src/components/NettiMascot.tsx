@@ -12,22 +12,20 @@ export function NettiMascot({
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-15), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-20), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
-    // artboard is optional — omit if you want the default
-    // artboard: "netti_ref",
-    stateMachine: "NettiController", // singular, as in the docs
+    artboard: "netti_ref", // exact name from your editor screenshot
+    stateMachine: "NettiController", // exact name from your editor screenshot
     autoplay: true,
-    autoBind: true, // recommended for View Model
+    autoBind: true,
     layout: new Layout({
       fit: Fit.Contain,
       alignment: Alignment.Center,
     }),
     onLoad: () => {
       add("Loaded: " + src);
-      // Official docs recommend this for crisp rendering
       if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
     },
     onLoadError: (err: unknown) => {
@@ -46,13 +44,30 @@ export function NettiMascot({
       add("rive instance = null");
       return;
     }
+
+    add("artboard names: " + ((rive as any).artboardNames?.join(", ") || "none"));
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
     add("animations: " + (rive.animationNames?.join(", ") || "none"));
+
+    // List inputs for every state machine the runtime sees
+    const sms = rive.stateMachineNames || [];
+    for (const name of sms) {
+      try {
+        const inputs = rive.stateMachineInputs(name);
+        add(
+          name +
+            " inputs: " +
+            (inputs?.map((i: any) => i.name).join(", ") || "none")
+        );
+      } catch (e) {
+        add(name + " inputs error: " + String(e));
+      }
+    }
+
     const vmi = (rive as any).viewModelInstance;
-    add(vmi ? "View Model bound" : "No View Model");
+    add(vmi ? "View Model bound" : "No View Model instance");
   }, [rive]);
 
-  // Keep canvas sharp on resize (per docs)
   useEffect(() => {
     const onResize = () => {
       if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
@@ -93,12 +108,14 @@ export function NettiMascot({
           padding: "12px 16px",
           borderRadius: "8px",
           fontSize: "12px",
-          maxWidth: "380px",
+          maxWidth: "420px",
+          maxHeight: "50vh",
+          overflow: "auto",
           fontFamily: "monospace",
           lineHeight: 1.4,
         }}
       >
-        <strong>Rive debug</strong>
+        <strong>Runtime sees:</strong>
         {log.map((line, i) => (
           <div key={i}>{line}</div>
         ))}
