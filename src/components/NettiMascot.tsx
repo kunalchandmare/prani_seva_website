@@ -11,13 +11,14 @@ export function NettiMascot({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
+  const [isWalking, setIsWalking] = useState(false);
 
   const add = (msg: string) => setLog((prev) => [...prev.slice(-20), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
-    artboard: "netti_ref", // exact name from your editor screenshot
-    stateMachine: "NettiController", // exact name from your editor screenshot
+    artboard: "netti_ref",
+    stateMachine: "State Machine 1",
     autoplay: true,
     autoBind: true,
     layout: new Layout({
@@ -39,31 +40,51 @@ export function NettiMascot({
     },
   });
 
+  // Drive View Model properties (isWalking + hello)
+  useEffect(() => {
+    if (!rive) return;
+    const vmi = (rive as any).viewModelInstance;
+    if (!vmi) {
+      add("No View Model instance");
+      return;
+    }
+    try {
+      const walking = vmi.boolean?.("isWalking") ?? vmi.getBoolean?.("isWalking");
+      if (walking) {
+        walking.value = isWalking;
+        add("isWalking = " + isWalking);
+      } else {
+        add("isWalking property not found on View Model");
+      }
+    } catch (e) {
+      add("View Model set error: " + String(e));
+    }
+  }, [rive, isWalking]);
+
+  const fireHello = () => {
+    if (!rive) return;
+    const vmi = (rive as any).viewModelInstance;
+    try {
+      const trig = vmi?.trigger?.("hello") ?? vmi?.getTrigger?.("hello");
+      if (trig?.fire) {
+        trig.fire();
+        add("hello fired");
+      } else {
+        add("hello trigger not found");
+      }
+    } catch (e) {
+      add("hello error: " + String(e));
+    }
+  };
+
   useEffect(() => {
     if (!rive) {
       add("rive instance = null");
       return;
     }
-
-    add("artboard names: " + ((rive as any).artboardNames?.join(", ") || "none"));
+    add("artboards: " + ((rive as any).artboardNames?.join(", ") || "none"));
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
     add("animations: " + (rive.animationNames?.join(", ") || "none"));
-
-    // List inputs for every state machine the runtime sees
-    const sms = rive.stateMachineNames || [];
-    for (const name of sms) {
-      try {
-        const inputs = rive.stateMachineInputs(name);
-        add(
-          name +
-            " inputs: " +
-            (inputs?.map((i: any) => i.name).join(", ") || "none")
-        );
-      } catch (e) {
-        add(name + " inputs error: " + String(e));
-      }
-    }
-
     const vmi = (rive as any).viewModelInstance;
     add(vmi ? "View Model bound" : "No View Model instance");
   }, [rive]);
@@ -76,11 +97,27 @@ export function NettiMascot({
     return () => window.removeEventListener("resize", onResize);
   }, [rive]);
 
+  // Simple scroll-driven walking (for testing)
+  useEffect(() => {
+    let timeout: number;
+    const onScroll = () => {
+      setIsWalking(true);
+      clearTimeout(timeout);
+      timeout = window.setTimeout(() => setIsWalking(false), 400);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
     <>
       <div
         ref={containerRef}
         className={`netti-mascot ${className}`}
+        onClick={fireHello}
         style={{
           position: "fixed",
           bottom: "1.2rem",
@@ -119,6 +156,17 @@ export function NettiMascot({
         {log.map((line, i) => (
           <div key={i}>{line}</div>
         ))}
+        <div style={{ marginTop: 8 }}>
+          <button
+            onClick={() => setIsWalking((v) => !v)}
+            style={{ marginRight: 6, fontSize: 11 }}
+          >
+            Toggle Walk
+          </button>
+          <button onClick={fireHello} style={{ fontSize: 11 }}>
+            Fire Hello
+          </button>
+        </div>
       </div>
     </>
   );
