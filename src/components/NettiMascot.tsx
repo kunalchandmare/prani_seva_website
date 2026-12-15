@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const poses = {
-  idle: "/mascot/anime/idle.gif",
-  walk: "/mascot/anime/walk.gif",
-  happy: "/mascot/anime/happy.gif",
-  curious: "/mascot/anime/curious.gif",
+  idle: "/mascot/anime/idle.webm",
+  walk: "/mascot/anime/walk.webm",
+  happy: "/mascot/anime/happy.webm",
+  curious: "/mascot/anime/curious.webm",
 } as const;
 
 type Pose = keyof typeof poses;
@@ -15,6 +15,7 @@ export function NettiMascot() {
   const [pose, setPose] = useState<Pose>("idle");
   const [message, setMessage] = useState("Hi, I'm Netti! 🐶");
   const [hovered, setHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -41,6 +42,13 @@ export function NettiMascot() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().catch(() => {});
+    }
+  }, [pose]);
 
   const handleClick = () => {
     setPose("happy");
@@ -80,10 +88,14 @@ export function NettiMascot() {
         {message}
       </div>
 
-      <img
+      <video
         key={pose}
+        ref={videoRef}
         src={poses[pose]}
-        alt="Netti the mascot"
+        autoPlay
+        loop
+        muted
+        playsInline
         style={{
           width: 150,
           height: 150,
