@@ -13,11 +13,11 @@ export function NettiMascot({
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
   const [isWalking, setIsWalking] = useState(false);
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-20), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-25), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
-    artboard: "netti_ref",
+    // artboard omitted — let Rive use the default artboard
     stateMachine: "State Machine 1",
     autoplay: true,
     autoBind: true,
@@ -40,24 +40,39 @@ export function NettiMascot({
     },
   });
 
-  // Drive View Model properties (isWalking + hello)
+  useEffect(() => {
+    if (!rive) {
+      add("rive instance = null");
+      return;
+    }
+
+    try {
+      const arts = (rive as any).artboardNames;
+      add("artboards: " + (arts?.join(" | ") || "none"));
+    } catch {
+      add("could not list artboards");
+    }
+
+    add("state machines: " + (rive.stateMachineNames?.join(" | ") || "none"));
+    add("animations: " + (rive.animationNames?.join(" | ") || "none"));
+
+    const vmi = (rive as any).viewModelInstance;
+    add(vmi ? "View Model bound" : "No View Model instance");
+  }, [rive]);
+
   useEffect(() => {
     if (!rive) return;
     const vmi = (rive as any).viewModelInstance;
-    if (!vmi) {
-      add("No View Model instance");
-      return;
-    }
+    if (!vmi) return;
     try {
-      const walking = vmi.boolean?.("isWalking") ?? vmi.getBoolean?.("isWalking");
+      const walking =
+        vmi.boolean?.("isWalking") ?? vmi.getBoolean?.("isWalking");
       if (walking) {
         walking.value = isWalking;
         add("isWalking = " + isWalking);
-      } else {
-        add("isWalking property not found on View Model");
       }
     } catch (e) {
-      add("View Model set error: " + String(e));
+      add("isWalking error: " + String(e));
     }
   }, [rive, isWalking]);
 
@@ -78,18 +93,6 @@ export function NettiMascot({
   };
 
   useEffect(() => {
-    if (!rive) {
-      add("rive instance = null");
-      return;
-    }
-    add("artboards: " + ((rive as any).artboardNames?.join(", ") || "none"));
-    add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
-    add("animations: " + (rive.animationNames?.join(", ") || "none"));
-    const vmi = (rive as any).viewModelInstance;
-    add(vmi ? "View Model bound" : "No View Model instance");
-  }, [rive]);
-
-  useEffect(() => {
     const onResize = () => {
       if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
     };
@@ -97,7 +100,6 @@ export function NettiMascot({
     return () => window.removeEventListener("resize", onResize);
   }, [rive]);
 
-  // Simple scroll-driven walking (for testing)
   useEffect(() => {
     let timeout: number;
     const onScroll = () => {
