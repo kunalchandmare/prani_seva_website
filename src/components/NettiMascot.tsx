@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 
 const poses = {
-  idle: "/mascot/anime/idle.jpg",
-  walk: "/mascot/anime/walk.jpg",
-  stand: "/mascot/anime/stand.jpg",
-  curious: "/mascot/anime/curious.jpg",
-  happy: "/mascot/anime/stand.jpg",
+  idle: "/mascot/anime/idle.png",
+  walk: "/mascot/anime/walk.png",
+  stand: "/mascot/anime/stand.png",
+  curious: "/mascot/anime/curious.png",
+  happy: "/mascot/anime/stand.png",
 } as const;
 
 type Pose = keyof typeof poses;
@@ -93,6 +93,7 @@ export function NettiMascot() {
           filter: hovered ? "brightness(1.08)" : "none",
           transition: "transform 0.2s ease, filter 0.2s ease",
           transform: hovered ? "scale(1.08)" : "scale(1)",
+          background: "transparent",
         }}
         onMouseEnter={() => {
           setHovered(true);
