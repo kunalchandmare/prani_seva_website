@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  useRive,
-  Layout,
-  Fit,
-  Alignment,
-} from "@rive-app/react-canvas";
+// Vite requires default import for this CommonJS package
+import rivePkg from "@rive-app/react-canvas";
+const { useRive, Layout, Fit, Alignment } = rivePkg as any;
 
 export function NettiMascot({
   src = "/mascot/netti.riv",
