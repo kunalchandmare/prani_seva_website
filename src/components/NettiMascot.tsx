@@ -2,12 +2,6 @@ import { useEffect, useRef } from "react";
 import rivePkg from "@rive-app/react-canvas";
 const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
 
-/**
- * NettiMascot
- * Matches the user's Rive file:
- * - State machine: NettiController
- * - Inputs: isWalking (Boolean), hello (Trigger)
- */
 export function NettiMascot({
   src = "/mascot/netti.riv",
   className = "",
@@ -25,16 +19,40 @@ export function NettiMascot({
       fit: Fit.Contain,
       alignment: Alignment.Center,
     }),
+    onLoad: () => {
+      console.log("[Netti] Rive loaded", { src });
+    },
+    onLoadError: (err: unknown) => {
+      console.error("[Netti] Rive load error", err);
+    },
   });
+
+  useEffect(() => {
+    if (!rive) {
+      console.log("[Netti] rive instance not ready yet");
+      return;
+    }
+    console.log("[Netti] state machine names:", rive.stateMachineNames);
+    console.log("[Netti] animation names:", rive.animationNames);
+    const inputs = rive.stateMachineInputs("NettiController");
+    console.log("[Netti] inputs:", inputs?.map((i) => ({ name: i.name, type: i.type })));
+  }, [rive]);
 
   const isWalking = useStateMachineInput(rive, "NettiController", "isWalking");
   const hello = useStateMachineInput(rive, "NettiController", "hello");
 
-  // Walk while scrolling
+  useEffect(() => {
+    console.log("[Netti] isWalking input:", isWalking);
+    console.log("[Netti] hello input:", hello);
+  }, [isWalking, hello]);
+
   useEffect(() => {
     let timer: number;
     const onScroll = () => {
-      if (isWalking) isWalking.value = true;
+      if (isWalking) {
+        isWalking.value = true;
+        console.log("[Netti] isWalking = true");
+      }
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (isWalking) isWalking.value = false;
@@ -48,7 +66,10 @@ export function NettiMascot({
     <div
       ref={containerRef}
       className={`netti-mascot ${className}`}
-      onClick={() => hello && hello.fire()}
+      onClick={() => {
+        console.log("[Netti] click → fire hello");
+        if (hello) hello.fire();
+      }}
       style={{
         position: "fixed",
         bottom: "1.2rem",
@@ -58,6 +79,8 @@ export function NettiMascot({
         zIndex: 50,
         pointerEvents: "auto",
         cursor: "pointer",
+        border: "2px dashed #aaa",
+        background: "rgba(255,255,255,0.3)",
       }}
     >
       <RiveComponent />
