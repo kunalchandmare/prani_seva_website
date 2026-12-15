@@ -12,8 +12,9 @@ export function NettiMascot({
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
   const [isWalking, setIsWalking] = useState(false);
+  const [fitMode, setFitMode] = useState<"Contain" | "Cover" | "Fill">("Contain");
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-25), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-30), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
@@ -21,15 +22,15 @@ export function NettiMascot({
     autoplay: true,
     autoBind: true,
     layout: new Layout({
-      fit: Fit.Contain,
+      fit: Fit[fitMode],
       alignment: Alignment.Center,
     }),
     onLoad: () => {
       add("Loaded: " + src);
-      // Force a resize after load so the canvas matches the container
       setTimeout(() => {
         if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
-      }, 50);
+        logCanvas();
+      }, 80);
     },
     onLoadError: (err: unknown) => {
       const msg =
@@ -41,6 +42,17 @@ export function NettiMascot({
       add("Load error: " + msg);
     },
   });
+
+  const logCanvas = () => {
+    const canvas = containerRef.current?.querySelector("canvas");
+    if (canvas) {
+      add(
+        `canvas: ${canvas.clientWidth}x${canvas.clientHeight} (drawing ${canvas.width}x${canvas.height})`
+      );
+    } else {
+      add("no canvas element found");
+    }
+  };
 
   useEffect(() => {
     if (!rive) {
@@ -55,26 +67,34 @@ export function NettiMascot({
     add(vmi ? "View Model bound" : "No View Model instance");
 
     if (vmi) {
-      // Probe the properties we expect
       try {
-        const b = vmi.boolean?.("isWalking");
-        add("isWalking prop: " + (b ? "found" : "missing"));
+        add("isWalking prop: " + (vmi.boolean?.("isWalking") ? "found" : "missing"));
+        add("hello prop: " + (vmi.trigger?.("hello") ? "found" : "missing"));
       } catch (e) {
-        add("isWalking probe: " + String(e));
-      }
-      try {
-        const t = vmi.trigger?.("hello");
-        add("hello prop: " + (t ? "found" : "missing"));
-      } catch (e) {
-        add("hello probe: " + String(e));
+        add("probe error: " + String(e));
       }
     }
 
-    // Resize once the instance exists
     setTimeout(() => {
       (rive as any).resizeDrawingSurfaceToCanvas?.();
-    }, 100);
+      logCanvas();
+    }, 150);
   }, [rive]);
+
+  // Re-apply layout when fit changes
+  useEffect(() => {
+    if (!rive) return;
+    try {
+      (rive as any).layout = new Layout({
+        fit: Fit[fitMode],
+        alignment: Alignment.Center,
+      });
+      (rive as any).resizeDrawingSurfaceToCanvas?.();
+      add("fit set to " + fitMode);
+    } catch (e) {
+      add("layout error: " + String(e));
+    }
+  }, [rive, fitMode]);
 
   useEffect(() => {
     if (!rive) return;
@@ -99,11 +119,8 @@ export function NettiMascot({
       if (trig && typeof trig.trigger === "function") {
         trig.trigger();
         add("hello.trigger() called");
-      } else if (trig && typeof trig.fire === "function") {
-        trig.fire();
-        add("hello.fire() called");
       } else {
-        add("hello trigger not found or no trigger method");
+        add("hello trigger not found");
       }
     } catch (e) {
       add("hello error: " + String(e));
@@ -113,24 +130,11 @@ export function NettiMascot({
   useEffect(() => {
     const onResize = () => {
       if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
+      logCanvas();
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [rive]);
-
-  useEffect(() => {
-    let timeout: number;
-    const onScroll = () => {
-      setIsWalking(true);
-      clearTimeout(timeout);
-      timeout = window.setTimeout(() => setIsWalking(false), 400);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearTimeout(timeout);
-    };
-  }, []);
 
   return (
     <>
@@ -142,17 +146,17 @@ export function NettiMascot({
           position: "fixed",
           bottom: "1.2rem",
           right: "1.2rem",
-          width: "min(320px, 40vw)",
-          height: "min(320px, 40vw)",
+          width: 420,
+          height: 420,
           zIndex: 50,
           pointerEvents: "auto",
           cursor: "pointer",
-          border: "2px dashed #aaa",
-          background: "rgba(255,255,255,0.6)",
+          border: "3px solid red",
+          background: "#222",
           overflow: "hidden",
         }}
       >
-        <RiveComponent style={{ width: "100%", height: "100%" }} />
+        <RiveComponent style={{ width: "100%", height: "100%", display: "block" }} />
       </div>
 
       <div
@@ -184,8 +188,18 @@ export function NettiMascot({
           >
             Toggle Walk
           </button>
-          <button onClick={fireHello} style={{ fontSize: 11 }}>
+          <button onClick={fireHello} style={{ marginRight: 6, fontSize: 11 }}>
             Fire Hello
+          </button>
+          <button
+            onClick={() =>
+              setFitMode((f) =>
+                f === "Contain" ? "Cover" : f === "Cover" ? "Fill" : "Contain"
+              )
+            }
+            style={{ fontSize: 11 }}
+          >
+            Fit: {fitMode}
           </button>
         </div>
       </div>
