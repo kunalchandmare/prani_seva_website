@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import rivePkg from "@rive-app/react-canvas";
 const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
 
@@ -10,6 +10,9 @@ export function NettiMascot({
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
+
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-8), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
@@ -19,40 +22,36 @@ export function NettiMascot({
       fit: Fit.Contain,
       alignment: Alignment.Center,
     }),
-    onLoad: () => {
-      console.log("[Netti] Rive loaded", { src });
-    },
-    onLoadError: (err: unknown) => {
-      console.error("[Netti] Rive load error", err);
-    },
+    onLoad: () => add("Loaded: " + src),
+    onLoadError: (err: unknown) => add("Load error: " + String(err)),
   });
 
   useEffect(() => {
     if (!rive) {
-      console.log("[Netti] rive instance not ready yet");
+      add("rive instance = null");
       return;
     }
-    console.log("[Netti] state machine names:", rive.stateMachineNames);
-    console.log("[Netti] animation names:", rive.animationNames);
+    add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
+    add("animations: " + (rive.animationNames?.join(", ") || "none"));
     const inputs = rive.stateMachineInputs("NettiController");
-    console.log("[Netti] inputs:", inputs?.map((i) => ({ name: i.name, type: i.type })));
+    add(
+      "inputs: " +
+        (inputs?.map((i) => i.name).join(", ") || "none for NettiController")
+    );
   }, [rive]);
 
   const isWalking = useStateMachineInput(rive, "NettiController", "isWalking");
   const hello = useStateMachineInput(rive, "NettiController", "hello");
 
   useEffect(() => {
-    console.log("[Netti] isWalking input:", isWalking);
-    console.log("[Netti] hello input:", hello);
+    add("isWalking input: " + (isWalking ? "found" : "missing"));
+    add("hello input: " + (hello ? "found" : "missing"));
   }, [isWalking, hello]);
 
   useEffect(() => {
     let timer: number;
     const onScroll = () => {
-      if (isWalking) {
-        isWalking.value = true;
-        console.log("[Netti] isWalking = true");
-      }
+      if (isWalking) isWalking.value = true;
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (isWalking) isWalking.value = false;
@@ -63,27 +62,48 @@ export function NettiMascot({
   }, [isWalking]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`netti-mascot ${className}`}
-      onClick={() => {
-        console.log("[Netti] click → fire hello");
-        if (hello) hello.fire();
-      }}
-      style={{
-        position: "fixed",
-        bottom: "1.2rem",
-        right: "1.2rem",
-        width: "min(280px, 38vw)",
-        height: "min(280px, 38vw)",
-        zIndex: 50,
-        pointerEvents: "auto",
-        cursor: "pointer",
-        border: "2px dashed #aaa",
-        background: "rgba(255,255,255,0.3)",
-      }}
-    >
-      <RiveComponent />
-    </div>
+    <>
+      <div
+        ref={containerRef}
+        className={`netti-mascot ${className}`}
+        onClick={() => hello && hello.fire()}
+        style={{
+          position: "fixed",
+          bottom: "1.2rem",
+          right: "1.2rem",
+          width: "min(280px, 38vw)",
+          height: "min(280px, 38vw)",
+          zIndex: 50,
+          pointerEvents: "auto",
+          cursor: "pointer",
+          border: "2px dashed #aaa",
+          background: "rgba(255,255,255,0.4)",
+        }}
+      >
+        <RiveComponent />
+      </div>
+
+      <div
+        style={{
+          position: "fixed",
+          bottom: "1.2rem",
+          left: "1.2rem",
+          zIndex: 50,
+          background: "#222",
+          color: "#eee",
+          padding: "12px 16px",
+          borderRadius: "8px",
+          fontSize: "12px",
+          maxWidth: "340px",
+          fontFamily: "monospace",
+          lineHeight: 1.4,
+        }}
+      >
+        <strong>Rive debug</strong>
+        {log.map((line, i) => (
+          <div key={i}>{line}</div>
+        ))}
+      </div>
+    </>
   );
 }
