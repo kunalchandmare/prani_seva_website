@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { NettiMascot } from "@/components/NettiMascot";
 import appCss from "../styles.css?url";
 
 const THEME_BOOT = `try{localStorage.removeItem("pran-seva-theme");delete document.documentElement.dataset.theme;}catch(e){}`;
@@ -40,6 +41,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <Outlet />
         </AuthProvider>
+        <NettiMascot />
         <Scripts />
       </body>
     </html>
