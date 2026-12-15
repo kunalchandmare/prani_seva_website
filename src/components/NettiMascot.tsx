@@ -4,14 +4,9 @@ const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
 
 /**
  * NettiMascot
- * Expects a .riv file with state machine "NettiSM" and inputs:
- * - lookX (Number, -1 to 1)
- * - lookY (Number, -1 to 1)
- * - isHover (Boolean)
- * - click (Trigger)
- * - isTalking (Boolean)
- * - celebrate (Trigger)
- * - reducedMotion (Boolean)
+ * Matches the user's Rive file:
+ * - State machine: NettiController
+ * - Inputs: isWalking (Boolean), hello (Trigger)
  */
 export function NettiMascot({
   src = "/mascot/netti.riv",
@@ -24,7 +19,7 @@ export function NettiMascot({
 
   const { RiveComponent, rive } = useRive({
     src,
-    stateMachines: "NettiSM",
+    stateMachines: "NettiController",
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,
@@ -32,46 +27,28 @@ export function NettiMascot({
     }),
   });
 
-  const lookX = useStateMachineInput(rive, "NettiSM", "lookX");
-  const lookY = useStateMachineInput(rive, "NettiSM", "lookY");
-  const isHover = useStateMachineInput(rive, "NettiSM", "isHover");
-  const click = useStateMachineInput(rive, "NettiSM", "click");
-  const reducedMotion = useStateMachineInput(rive, "NettiSM", "reducedMotion");
+  const isWalking = useStateMachineInput(rive, "NettiController", "isWalking");
+  const hello = useStateMachineInput(rive, "NettiController", "hello");
 
+  // Walk while scrolling
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      if (reducedMotion) reducedMotion.value = media.matches;
+    let timer: number;
+    const onScroll = () => {
+      if (isWalking) isWalking.value = true;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (isWalking) isWalking.value = false;
+      }, 300);
     };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    if (!lookX || !lookY || !containerRef.current) return;
-
-    const onMove = (e: MouseEvent) => {
-      const rect = containerRef.current!.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width / 2)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height / 2)));
-      lookX.value = nx;
-      lookY.value = ny;
-    };
-
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [lookX, lookY]);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isWalking]);
 
   return (
     <div
       ref={containerRef}
       className={`netti-mascot ${className}`}
-      onMouseEnter={() => isHover && (isHover.value = true)}
-      onMouseLeave={() => isHover && (isHover.value = false)}
-      onClick={() => click && click.fire()}
+      onClick={() => hello && hello.fire()}
       style={{
         position: "fixed",
         bottom: "1.2rem",
