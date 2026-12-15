@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rivePkg from "@rive-app/react-canvas";
-const { useRive, Layout, Fit, Alignment } = rivePkg;
+const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
 
 export function NettiMascot({
   src = "/mascot/netti.riv",
@@ -16,6 +16,7 @@ export function NettiMascot({
 
   const { RiveComponent, rive } = useRive({
     src,
+    stateMachines: "State Machine 1",
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,
@@ -39,14 +40,40 @@ export function NettiMascot({
       return;
     }
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
-    add("animations: " + (rive.animationNames?.join(", ") || "none"));
+    const inputs = rive.stateMachineInputs("State Machine 1");
+    add(
+      "inputs: " +
+        (inputs?.map((i) => i.name).join(", ") || "none")
+    );
   }, [rive]);
+
+  const isWalking = useStateMachineInput(rive, "State Machine 1", "isWalking");
+  const hello = useStateMachineInput(rive, "State Machine 1", "hello");
+
+  useEffect(() => {
+    add("isWalking: " + (isWalking ? "found" : "missing"));
+    add("hello: " + (hello ? "found" : "missing"));
+  }, [isWalking, hello]);
+
+  useEffect(() => {
+    let timer: number;
+    const onScroll = () => {
+      if (isWalking) isWalking.value = true;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (isWalking) isWalking.value = false;
+      }, 300);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isWalking]);
 
   return (
     <>
       <div
         ref={containerRef}
         className={`netti-mascot ${className}`}
+        onClick={() => hello && hello.fire()}
         style={{
           position: "fixed",
           bottom: "1.2rem",
