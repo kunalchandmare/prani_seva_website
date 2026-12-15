@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 
 const poses = {
-  idle: "/mascot/anime/idle.png",
-  walk: "/mascot/anime/walk.png",
-  stand: "/mascot/anime/stand.png",
-  curious: "/mascot/anime/curious.png",
-  happy: "/mascot/anime/stand.png",
+  idle: "/mascot/anime/idle.gif",
+  walk: "/mascot/anime/walk.gif",
+  happy: "/mascot/anime/happy.gif",
+  curious: "/mascot/anime/curious.gif",
 } as const;
 
 type Pose = keyof typeof poses;
@@ -22,7 +21,7 @@ export function NettiMascot() {
     const onScroll = () => {
       setPose("walk");
       clearTimeout(timeout);
-      timeout = setTimeout(() => setPose(hovered ? "happy" : "idle"), 500);
+      timeout = setTimeout(() => setPose(hovered ? "happy" : "idle"), 700);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -46,7 +45,7 @@ export function NettiMascot() {
   const handleClick = () => {
     setPose("happy");
     setMessage("Woof! I'm Netti, your guide 🐶");
-    setTimeout(() => setPose(hovered ? "curious" : "idle"), 1200);
+    setTimeout(() => setPose(hovered ? "curious" : "idle"), 1500);
   };
 
   return (
@@ -82,11 +81,12 @@ export function NettiMascot() {
       </div>
 
       <img
+        key={pose}
         src={poses[pose]}
         alt="Netti the mascot"
         style={{
-          width: 140,
-          height: 140,
+          width: 150,
+          height: 150,
           objectFit: "contain",
           pointerEvents: "auto",
           cursor: "pointer",
