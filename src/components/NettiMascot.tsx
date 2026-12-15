@@ -24,7 +24,7 @@ export function NettiMascot() {
     if (lock) {
       setTimeout(() => {
         interactionLock.current = false;
-      }, 1800);
+      }, 2000);
     }
   };
 
@@ -82,6 +82,7 @@ export function NettiMascot() {
       }}
     >
       <div
+        key={message}
         style={{
           background: "#fff",
           border: "2px solid #e8d5c4",
@@ -92,7 +93,7 @@ export function NettiMascot() {
           fontWeight: 600,
           color: "#5a3e2b",
           boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-          maxWidth: 200,
+          maxWidth: 220,
           textAlign: "right",
           pointerEvents: "auto",
           whiteSpace: "nowrap",
@@ -109,6 +110,7 @@ export function NettiMascot() {
         loop
         muted
         playsInline
+        controls={false}
         style={{
           width: 150,
           height: 150,
@@ -130,7 +132,6 @@ export function NettiMascot() {
           setPose("idle");
         }}
         onClick={handleClick}
-        title="Netti"
       />
     </div>
   );
