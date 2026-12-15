@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rivePkg from "@rive-app/react-canvas";
-const { useRive, useStateMachineInput, Layout, Fit, Alignment } = rivePkg;
+const { useRive, Layout, Fit, Alignment } = rivePkg;
 
 export function NettiMascot({
   src = "/mascot/netti.riv",
@@ -16,7 +16,6 @@ export function NettiMascot({
 
   const { RiveComponent, rive } = useRive({
     src,
-    stateMachines: "NettiController",
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,
@@ -35,52 +34,19 @@ export function NettiMascot({
   });
 
   useEffect(() => {
-    // quick check if the file is reachable
-    fetch(src, { method: "HEAD" })
-      .then((res) => add("File check " + src + " → " + res.status))
-      .catch((e) => add("File check failed: " + e));
-  }, [src]);
-
-  useEffect(() => {
     if (!rive) {
       add("rive instance = null");
       return;
     }
     add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
-    const inputs = rive.stateMachineInputs("NettiController");
-    add(
-      "inputs: " +
-        (inputs?.map((i) => i.name).join(", ") || "none for NettiController")
-    );
+    add("animations: " + (rive.animationNames?.join(", ") || "none"));
   }, [rive]);
-
-  const isWalking = useStateMachineInput(rive, "NettiController", "isWalking");
-  const hello = useStateMachineInput(rive, "NettiController", "hello");
-
-  useEffect(() => {
-    add("isWalking: " + (isWalking ? "found" : "missing"));
-    add("hello: " + (hello ? "found" : "missing"));
-  }, [isWalking, hello]);
-
-  useEffect(() => {
-    let timer: number;
-    const onScroll = () => {
-      if (isWalking) isWalking.value = true;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (isWalking) isWalking.value = false;
-      }, 300);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isWalking]);
 
   return (
     <>
       <div
         ref={containerRef}
         className={`netti-mascot ${className}`}
-        onClick={() => hello && hello.fire()}
         style={{
           position: "fixed",
           bottom: "1.2rem",
