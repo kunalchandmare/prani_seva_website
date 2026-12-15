@@ -1,91 +1,108 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import rivePkg from "@rive-app/react-canvas";
-
-// Vite + CommonJS workaround (named exports fail)
-const { useRive, Layout, Fit, Alignment } = rivePkg as any;
+import { useEffect, useState } from "react";
 
 export function NettiMascot() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [debug, setDebug] = useState("Loading…");
+  const [walking, setWalking] = useState(false);
+  const [message, setMessage] = useState("Hi, I'm Netti! 🐶");
 
-  const { RiveComponent, rive } = useRive({
-    src: "/mascot/netti.riv",
-    artboard: "netti_ref",
-    stateMachines: "NettiController", // note: plural is still accepted in many versions
-    autoplay: true,
-    autoBind: true,
-    layout: new Layout({
-      fit: Fit.Contain,
-      alignment: Alignment.Center,
-    }),
-    onLoad: () => {
-      setDebug("Rive loaded. Artboard + state machine OK.");
-      rive?.resizeDrawingSurfaceToCanvas();
-    },
-    onLoadError: (e: any) => {
-      setDebug(`Load error: ${JSON.stringify(e)}`);
-    },
-  });
-
-  // Simple scroll-driven walking (expects a View Model boolean named isWalking)
   useEffect(() => {
-    if (!rive) return;
-
+    let timeout: ReturnType<typeof setTimeout>;
     const onScroll = () => {
-      const scrolling = Math.abs(window.scrollY - (window as any)._lastScroll || 0) > 2;
-      (window as any)._lastScroll = window.scrollY;
-
-      try {
-        const vmi = rive.viewModelInstance;
-        if (vmi) {
-          const isWalking = vmi.boolean("isWalking");
-          if (isWalking) isWalking.value = scrolling;
-        }
-      } catch {
-        // View Model not present yet — ignore
-      }
+      setWalking(true);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => setWalking(false), 400);
     };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timeout);
+    };
+  }, []);
 
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 400) setMessage("Hi, I'm Netti! Welcome 🐶");
+      else if (y < 1200) setMessage("Learn about our gentle approach");
+      else if (y < 2000) setMessage("See our services");
+      else setMessage("Ready to book? Scroll down!");
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [rive]);
+  }, []);
 
   return (
     <div
-      ref={containerRef}
       style={{
         position: "fixed",
-        bottom: 20,
-        right: 20,
-        width: 180,
-        height: 180,
+        bottom: 24,
+        right: 24,
         zIndex: 9999,
-        pointerEvents: "auto",
-        border: "1px dashed #ccc",
-        borderRadius: 12,
-        background: "rgba(255,255,255,0.6)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-end",
+        pointerEvents: "none",
       }}
     >
-      <RiveComponent style={{ width: "100%", height: "100%" }} />
       <div
         style={{
-          position: "absolute",
-          top: -28,
-          left: 0,
-          right: 0,
-          fontSize: 10,
-          background: "#111",
-          color: "#fff",
-          padding: "2px 6px",
-          borderRadius: 4,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
+          background: "#fff",
+          border: "2px solid #e8d5c4",
+          borderRadius: 16,
+          padding: "8px 14px",
+          marginBottom: 8,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "#5a3e2b",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+          maxWidth: 180,
+          textAlign: "right",
+          pointerEvents: "auto",
         }}
       >
-        {debug}
+        {message}
       </div>
+
+      <div
+        className={walking ? "netti-walk" : "netti-idle"}
+        style={{
+          width: 140,
+          height: 120,
+          position: "relative",
+          pointerEvents: "auto",
+          cursor: "pointer",
+        }}
+        onClick={() => setMessage("Woof! I'm Netti, your guide 🐶")}
+        title="Netti"
+      >
+        <div style={{ position: "absolute", bottom: 20, left: 20, width: 80, height: 50, background: "#f5e6d3", borderRadius: "40px 40px 30px 30px", boxShadow: "inset -8px -4px 0 #e8d0b8" }} />
+        <div style={{ position: "absolute", bottom: 50, left: 70, width: 50, height: 46, background: "#f5e6d3", borderRadius: "50%", boxShadow: "inset -6px -3px 0 #e8d0b8" }}>
+          <div style={{ position: "absolute", top: -8, left: -4, width: 18, height: 22, background: "#e8b08a", borderRadius: "50% 50% 40% 40%", transform: "rotate(-20deg)" }} />
+          <div style={{ position: "absolute", top: -6, right: -2, width: 16, height: 20, background: "#e8b08a", borderRadius: "50% 50% 40% 40%", transform: "rotate(15deg)" }} />
+          <div style={{ position: "absolute", top: 14, left: 28, width: 6, height: 6, background: "#3a2a1f", borderRadius: "50%" }} />
+          <div style={{ position: "absolute", bottom: 6, left: 30, width: 16, height: 12, background: "#f0d5bc", borderRadius: "40%" }}>
+            <div style={{ position: "absolute", bottom: 2, left: 6, width: 4, height: 3, background: "#3a2a1f", borderRadius: "50%" }} />
+          </div>
+        </div>
+        <div className="leg leg1" style={{ position: "absolute", bottom: 0, left: 30, width: 10, height: 28, background: "#e8d0b8", borderRadius: 5 }} />
+        <div className="leg leg2" style={{ position: "absolute", bottom: 0, left: 50, width: 10, height: 28, background: "#e8d0b8", borderRadius: 5 }} />
+        <div className="leg leg3" style={{ position: "absolute", bottom: 0, left: 75, width: 10, height: 28, background: "#e8d0b8", borderRadius: 5 }} />
+        <div className="leg leg4" style={{ position: "absolute", bottom: 0, left: 95, width: 10, height: 28, background: "#e8d0b8", borderRadius: 5 }} />
+        <div className="tail" style={{ position: "absolute", bottom: 45, left: 10, width: 18, height: 8, background: "#e8b08a", borderRadius: 10, transformOrigin: "right center" }} />
+        <div style={{ position: "absolute", bottom: 28, left: 35, width: 40, height: 22, background: "#9b7bb8", borderRadius: 12, opacity: 0.85 }} />
+      </div>
+
+      <style>{`
+        .netti-walk .leg1 { animation: step 0.5s infinite alternate; }
+        .netti-walk .leg2 { animation: step 0.5s infinite alternate-reverse; }
+        .netti-walk .leg3 { animation: step 0.5s infinite alternate 0.1s; }
+        .netti-walk .leg4 { animation: step 0.5s infinite alternate-reverse 0.1s; }
+        .netti-walk .tail { animation: wag 0.3s infinite alternate; }
+        .netti-idle .tail { animation: wag 1.2s infinite alternate; }
+        @keyframes step { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+        @keyframes wag { from { transform: rotate(-15deg); } to { transform: rotate(20deg); } }
+      `}</style>
     </div>
   );
 }
