@@ -17,7 +17,6 @@ export function NettiMascot({
 
   const { RiveComponent, rive } = useRive({
     src,
-    // artboard omitted — let Rive use the default artboard
     stateMachine: "State Machine 1",
     autoplay: true,
     autoBind: true,
@@ -27,7 +26,10 @@ export function NettiMascot({
     }),
     onLoad: () => {
       add("Loaded: " + src);
-      if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
+      // Force a resize after load so the canvas matches the container
+      setTimeout(() => {
+        if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
+      }, 50);
     },
     onLoadError: (err: unknown) => {
       const msg =
@@ -46,18 +48,32 @@ export function NettiMascot({
       return;
     }
 
-    try {
-      const arts = (rive as any).artboardNames;
-      add("artboards: " + (arts?.join(" | ") || "none"));
-    } catch {
-      add("could not list artboards");
-    }
-
     add("state machines: " + (rive.stateMachineNames?.join(" | ") || "none"));
     add("animations: " + (rive.animationNames?.join(" | ") || "none"));
 
     const vmi = (rive as any).viewModelInstance;
     add(vmi ? "View Model bound" : "No View Model instance");
+
+    if (vmi) {
+      // Probe the properties we expect
+      try {
+        const b = vmi.boolean?.("isWalking");
+        add("isWalking prop: " + (b ? "found" : "missing"));
+      } catch (e) {
+        add("isWalking probe: " + String(e));
+      }
+      try {
+        const t = vmi.trigger?.("hello");
+        add("hello prop: " + (t ? "found" : "missing"));
+      } catch (e) {
+        add("hello probe: " + String(e));
+      }
+    }
+
+    // Resize once the instance exists
+    setTimeout(() => {
+      (rive as any).resizeDrawingSurfaceToCanvas?.();
+    }, 100);
   }, [rive]);
 
   useEffect(() => {
@@ -65,14 +81,13 @@ export function NettiMascot({
     const vmi = (rive as any).viewModelInstance;
     if (!vmi) return;
     try {
-      const walking =
-        vmi.boolean?.("isWalking") ?? vmi.getBoolean?.("isWalking");
+      const walking = vmi.boolean?.("isWalking");
       if (walking) {
         walking.value = isWalking;
         add("isWalking = " + isWalking);
       }
     } catch (e) {
-      add("isWalking error: " + String(e));
+      add("isWalking set error: " + String(e));
     }
   }, [rive, isWalking]);
 
@@ -80,12 +95,15 @@ export function NettiMascot({
     if (!rive) return;
     const vmi = (rive as any).viewModelInstance;
     try {
-      const trig = vmi?.trigger?.("hello") ?? vmi?.getTrigger?.("hello");
-      if (trig?.fire) {
+      const trig = vmi?.trigger?.("hello");
+      if (trig && typeof trig.trigger === "function") {
+        trig.trigger();
+        add("hello.trigger() called");
+      } else if (trig && typeof trig.fire === "function") {
         trig.fire();
-        add("hello fired");
+        add("hello.fire() called");
       } else {
-        add("hello trigger not found");
+        add("hello trigger not found or no trigger method");
       }
     } catch (e) {
       add("hello error: " + String(e));
@@ -124,16 +142,17 @@ export function NettiMascot({
           position: "fixed",
           bottom: "1.2rem",
           right: "1.2rem",
-          width: "min(280px, 38vw)",
-          height: "min(280px, 38vw)",
+          width: "min(320px, 40vw)",
+          height: "min(320px, 40vw)",
           zIndex: 50,
           pointerEvents: "auto",
           cursor: "pointer",
           border: "2px dashed #aaa",
-          background: "rgba(255,255,255,0.4)",
+          background: "rgba(255,255,255,0.6)",
+          overflow: "hidden",
         }}
       >
-        <RiveComponent />
+        <RiveComponent style={{ width: "100%", height: "100%" }} />
       </div>
 
       <div
