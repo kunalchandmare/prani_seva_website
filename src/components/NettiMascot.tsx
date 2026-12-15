@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-// Vite requires default import for this CommonJS package
 import rivePkg from "@rive-app/react-canvas";
 const { useRive, Layout, Fit, Alignment } = rivePkg as any;
 
@@ -13,14 +12,11 @@ export function NettiMascot({
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-10), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-20), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
-    artboard: "netti_ref",
-    stateMachine: "NettiController",
     autoplay: true,
-    autoBind: true,
     layout: new Layout({
       fit: Fit.Contain,
       alignment: Alignment.Center,
@@ -42,45 +38,53 @@ export function NettiMascot({
       add("rive instance = null");
       return;
     }
-    add("artboard: netti_ref");
-    add("state machine: NettiController");
+
+    add("--- Artboards ---");
+    try {
+      const artboards = (rive as any).artboardNames || [];
+      add(artboards.length ? artboards.join(", ") : "(none listed)");
+    } catch {
+      add("could not list artboards");
+    }
+
+    add("--- State Machines ---");
+    add(rive.stateMachineNames?.join(", ") || "none");
+
+    add("--- Animations ---");
+    add(rive.animationNames?.join(", ") || "none");
+
+    // Try common state machine names and list their inputs
+    const smNames = rive.stateMachineNames || [];
+    for (const name of smNames) {
+      try {
+        const inputs = rive.stateMachineInputs(name);
+        add(
+          name +
+            " inputs: " +
+            (inputs?.map((i: any) => i.name).join(", ") || "none")
+        );
+      } catch {
+        add(name + " inputs: error");
+      }
+    }
+
+    // View Model
     const vmi = (rive as any).viewModelInstance;
     if (vmi) {
-      add("View Model bound");
+      add("--- View Model ---");
       try {
-        const isWalking =
-          vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
-        add("isWalking property: " + (isWalking ? "found" : "not found"));
+        const props = vmi.properties?.() || [];
+        if (props.length) {
+          props.forEach((p: any) => add(p.name + " (" + p.type + ")"));
+        } else {
+          add("View Model bound but no properties listed");
+        }
       } catch {
-        add("View Model access error");
+        add("View Model exists, could not list properties");
       }
     } else {
       add("No View Model instance");
     }
-  }, [rive]);
-
-  useEffect(() => {
-    if (!rive) return;
-    let timer: number;
-    const onScroll = () => {
-      const vmi = (rive as any).viewModelInstance;
-      if (vmi) {
-        const prop =
-          vmi.boolean?.("isWalking") || vmi.booleanProperty?.("isWalking");
-        if (prop) prop.value = true;
-      }
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        const vmi2 = (rive as any).viewModelInstance;
-        if (vmi2) {
-          const prop =
-            vmi2.boolean?.("isWalking") || vmi2.booleanProperty?.("isWalking");
-          if (prop) prop.value = false;
-        }
-      }, 300);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, [rive]);
 
   return (
@@ -115,12 +119,14 @@ export function NettiMascot({
           padding: "12px 16px",
           borderRadius: "8px",
           fontSize: "12px",
-          maxWidth: "380px",
+          maxWidth: "420px",
+          maxHeight: "50vh",
+          overflow: "auto",
           fontFamily: "monospace",
           lineHeight: 1.4,
         }}
       >
-        <strong>Rive debug</strong>
+        <strong>Rive file contents</strong>
         {log.map((line, i) => (
           <div key={i}>{line}</div>
         ))}
