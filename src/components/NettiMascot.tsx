@@ -12,16 +12,24 @@ export function NettiMascot({
   const containerRef = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState<string[]>(["Waiting for Rive…"]);
 
-  const add = (msg: string) => setLog((prev) => [...prev.slice(-20), msg]);
+  const add = (msg: string) => setLog((prev) => [...prev.slice(-15), msg]);
 
   const { RiveComponent, rive } = useRive({
     src,
+    // artboard is optional — omit if you want the default
+    // artboard: "netti_ref",
+    stateMachine: "NettiController", // singular, as in the docs
     autoplay: true,
+    autoBind: true, // recommended for View Model
     layout: new Layout({
       fit: Fit.Contain,
       alignment: Alignment.Center,
     }),
-    onLoad: () => add("Loaded: " + src),
+    onLoad: () => {
+      add("Loaded: " + src);
+      // Official docs recommend this for crisp rendering
+      if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
+    },
     onLoadError: (err: unknown) => {
       const msg =
         err instanceof Error
@@ -38,53 +46,19 @@ export function NettiMascot({
       add("rive instance = null");
       return;
     }
-
-    add("--- Artboards ---");
-    try {
-      const artboards = (rive as any).artboardNames || [];
-      add(artboards.length ? artboards.join(", ") : "(none listed)");
-    } catch {
-      add("could not list artboards");
-    }
-
-    add("--- State Machines ---");
-    add(rive.stateMachineNames?.join(", ") || "none");
-
-    add("--- Animations ---");
-    add(rive.animationNames?.join(", ") || "none");
-
-    // Try common state machine names and list their inputs
-    const smNames = rive.stateMachineNames || [];
-    for (const name of smNames) {
-      try {
-        const inputs = rive.stateMachineInputs(name);
-        add(
-          name +
-            " inputs: " +
-            (inputs?.map((i: any) => i.name).join(", ") || "none")
-        );
-      } catch {
-        add(name + " inputs: error");
-      }
-    }
-
-    // View Model
+    add("state machines: " + (rive.stateMachineNames?.join(", ") || "none"));
+    add("animations: " + (rive.animationNames?.join(", ") || "none"));
     const vmi = (rive as any).viewModelInstance;
-    if (vmi) {
-      add("--- View Model ---");
-      try {
-        const props = vmi.properties?.() || [];
-        if (props.length) {
-          props.forEach((p: any) => add(p.name + " (" + p.type + ")"));
-        } else {
-          add("View Model bound but no properties listed");
-        }
-      } catch {
-        add("View Model exists, could not list properties");
-      }
-    } else {
-      add("No View Model instance");
-    }
+    add(vmi ? "View Model bound" : "No View Model");
+  }, [rive]);
+
+  // Keep canvas sharp on resize (per docs)
+  useEffect(() => {
+    const onResize = () => {
+      if (rive) (rive as any).resizeDrawingSurfaceToCanvas?.();
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [rive]);
 
   return (
@@ -119,14 +93,12 @@ export function NettiMascot({
           padding: "12px 16px",
           borderRadius: "8px",
           fontSize: "12px",
-          maxWidth: "420px",
-          maxHeight: "50vh",
-          overflow: "auto",
+          maxWidth: "380px",
           fontFamily: "monospace",
           lineHeight: 1.4,
         }}
       >
-        <strong>Rive file contents</strong>
+        <strong>Rive debug</strong>
         {log.map((line, i) => (
           <div key={i}>{line}</div>
         ))}
