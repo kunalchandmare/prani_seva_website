@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NettiMascot } from "@/components/NettiMascot";
+import { MascotChatProvider } from "@/components/mascot-chat";
 import appCss from "../styles.css?url";
 
 // Netti stays off the legal pages.
@@ -47,7 +48,9 @@ export const Route = createRootRoute({
         <AuthProvider>
           <Outlet />
         </AuthProvider>
-        <Mascot />
+        <MascotChatProvider>
+          <Mascot />
+        </MascotChatProvider>
         <Scripts />
       </body>
     </html>

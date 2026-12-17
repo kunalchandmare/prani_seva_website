@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMascotChat } from "@/components/mascot-chat";
 
 type Pose = "idle" | "walk" | "happy" | "curious";
 
@@ -54,6 +55,7 @@ const css = `
 `;
 
 export function NettiMascot() {
+  const chat = useMascotChat();
   const [pose, setPose] = useState<Pose>("idle");
   const [message, setMessage] = useState(WELCOME);
   const [showBubble, setShowBubble] = useState(true);
@@ -141,6 +143,8 @@ export function NettiMascot() {
     setPose("happy");
     react("Woof! I'm Netti, your guide 🐶");
     later("walk", 1500, () => setPose("idle"));
+    // Does nothing until the chatbox is switched on in mascot-chat/config.ts.
+    chat.toggleChat();
   };
 
   return (
