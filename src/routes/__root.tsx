@@ -1,8 +1,14 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NettiMascot } from "@/components/NettiMascot";
 import appCss from "../styles.css?url";
+
+// Netti stays off the legal pages.
+function Mascot() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return /^\/(impressum|datenschutz)/.test(path) ? null : <NettiMascot />;
+}
 
 const THEME_BOOT = `try{localStorage.removeItem("pran-seva-theme");delete document.documentElement.dataset.theme;}catch(e){}`;
 
@@ -41,7 +47,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <Outlet />
         </AuthProvider>
-        <NettiMascot />
+        <Mascot />
         <Scripts />
       </body>
     </html>
